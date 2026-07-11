@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permission Manager - Saveen's Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .toggle-chip { transition: background 0.2s, color 0.2s, border-color 0.2s; cursor: pointer; user-select: none; }
+        .toggle-chip.active { background: #4f46e5; border-color: #6366f1; color: white; }
+    </style>
+    <script src="js/auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+
+    <!-- Nav -->
+    <nav class="bg-slate-800/80 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center h-16 gap-4">
+                <a href="dashboard.html" class="text-slate-400 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                </a>
+                <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 to-orange-400">
+                    Permission Manager
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+        <p class="text-slate-400 mb-8">
+            Configure what each user level can access across the system. Changes are saved automatically to Firebase.
+        </p>
+
+        <!-- Permission Matrix -->
+        <div class="space-y-6" id="permissionMatrix">
+            <!-- Cards rendered by JS -->
+            <div class="text-center text-slate-400 py-10">Loading permissions...</div>
+        </div>
+
+    </main>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/permissions.js"></script>
+</body>
+</html>

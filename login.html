@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Saveen's Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
+    <div class="absolute inset-0 z-0">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full mix-blend-screen filter blur-3xl"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600/20 rounded-full mix-blend-screen filter blur-3xl"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-md bg-slate-800/80 backdrop-blur-xl p-8 rounded-2xl border border-slate-700 shadow-2xl">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-bold text-white mb-2">Welcome Back</h2>
+            <p class="text-slate-400">Please enter your credentials to continue</p>
+        </div>
+
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-300 mb-2">Username</label>
+                <input type="text" id="username" required
+                    class="w-full px-4 py-3 rounded-lg bg-slate-900/50 border border-slate-600 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                    placeholder="Enter username">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-300 mb-2">Password / PIN</label>
+                <input type="password" id="password" required
+                    class="w-full px-4 py-3 rounded-lg bg-slate-900/50 border border-slate-600 text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+                    placeholder="Enter Password">
+            </div>
+
+            <div id="errorMessage" class="hidden bg-red-500/10 border border-red-500/50 text-red-400 text-sm p-3 rounded-lg text-center">
+                Invalid Username or Password.
+            </div>
+
+            <button type="submit" id="loginBtn"
+                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 px-4 rounded-lg transition-all duration-200 shadow-lg shadow-indigo-600/30 flex justify-center items-center gap-2">
+                <span>Sign In</span>
+                <div id="loginSpinner" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Firebase Config -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const loginBtn = document.getElementById('loginBtn');
+            const spinner = document.getElementById('loginSpinner');
+
+            // Reset error
+            errorMsg.classList.add('hidden');
+            
+            // Show loading
+            loginBtn.disabled = true;
+            spinner.classList.remove('hidden');
+
+            try {
+                // 1. Master Admin Check (Hardcoded Fallback)
+                if (username === 'saveen' && password === '2014518') {
+                    setSessionAndRedirect('saveen', 'super_admin', 'Saveen (Master)', '');
+                    return;
+                }
+
+                // 2. Database User Check
+                if (typeof database === 'undefined') {
+                    throw new Error("Firebase not configured. Please use Master Admin or configure Firebase.");
+                }
+
+                const usersRef = database.ref('users');
+                // Query users by username
+                const snapshot = await usersRef.orderByChild('username').equalTo(username).once('value');
+                const usersData = snapshot.val();
+
+                if (usersData) {
+                    const userId = Object.keys(usersData)[0];
+                    const userRecord = usersData[userId];
+
+                    if (userRecord.password === password) {
+                        setSessionAndRedirect(
+                            userRecord.username, 
+                            userRecord.level, 
+                            userRecord.fullName, 
+                            userRecord.profilePictureUrl
+                        );
+                    } else {
+                        showError("Invalid password.");
+                    }
+                } else {
+                    showError("User not found.");
+                }
+
+            } catch (error) {
+                console.error("Login Error: ", error);
+                showError(error.message || "An error occurred during login.");
+            } finally {
+                loginBtn.disabled = false;
+                spinner.classList.add('hidden');
+            }
+        });
+
+        function setSessionAndRedirect(username, role, fullName, picUrl) {
+            sessionStorage.setItem('authenticated', 'true');
+            sessionStorage.setItem('userRole', role);
+            sessionStorage.setItem('username', username);
+            sessionStorage.setItem('fullName', fullName || username);
+            sessionStorage.setItem('profilePictureUrl', picUrl || '');
+            window.location.href = 'dashboard.html';
+        }
+
+        function showError(msg) {
+            const errorMsg = document.getElementById('errorMessage');
+            errorMsg.innerText = msg;
+            errorMsg.classList.remove('hidden');
+            const form = document.querySelector('.max-w-md');
+            form.classList.add('animate-shake');
+            setTimeout(() => form.classList.remove('animate-shake'), 500);
+        }
+    </script>
+</body>
+</html>
